@@ -1,0 +1,4 @@
+check,passed,mismatched_orders
+Order IDs are unique,True,0
+SQL vs Pandas item counts,True,0
+SQL vs Pandas item price totals,True,0
