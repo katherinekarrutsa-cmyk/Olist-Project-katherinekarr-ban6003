@@ -1,38 +1,38 @@
 column_name,data_type,description,source_table,transformation,notes
 order_id,str,Unique order identifier,orders,Original primary key,One unique value per ABT row
-customer_id,str,,,,
-order_status,string,,,,
-order_purchase_timestamp,datetime64[us],,,,
-order_approved_at,datetime64[us],,,,
-order_delivered_carrier_date,datetime64[us],,,,
-order_delivered_customer_date,datetime64[us],,,,
-order_estimated_delivery_date,datetime64[us],,,,
-customer_unique_id,str,,,,
-customer_zip_code_prefix,int64,,,,
-customer_city,string,,,,
-customer_state,string,,,,
-geolocation_zip_code_prefix,float64,,,,
-customer_lat,float64,,,,
-customer_lng,float64,,,,
-customer_geo_source_records,float64,,,,
-order_item_count,float64,,,,
-product_count,float64,,,,
-seller_count,float64,,,,
-category_count,float64,,,,
-seller_state_count,float64,,,,
-item_price_total,float64,,,,
-freight_total,float64,,,,
-product_weight_mean_g,float64,,,,
-payment_record_count,int64,,,,
-payment_total,float64,,,,
-payment_installments_max,int64,,,,
-payment_type_count,int64,,,,
-review_record_count,float64,,,,
-review_score_mean,float64,,,,
-review_comment_present,float64,,,,
-purchase_month,int32,,,,
-purchase_dayofweek,int32,,,,
-promised_delivery_days,int64,,,,
-delivery_days,float64,Number of days from purchase to delivery,orders,Delivery timestamp minus purchase timestamp,Missing when delivery date is unavailable
-delivered_late,Int64,Indicator of late delivery,orders,Actual calendar date exceeds estimated date,"1 = late, 0 = on time"
-high_review_score,Int64,Indicator of high customer satisfaction,order_reviews,Average review score is at least 4,Missing when no review is available
+customer_id,str,Order-specific customer identifier,orders,Original foreign key,Used to join customer information
+order_status,string,Recorded status of the order,orders,Original categorical value,Used to identify delivered orders
+order_purchase_timestamp,datetime64[us],Date and time of order purchase,orders,Converted to datetime,Used to derive purchase and delivery features
+order_approved_at,datetime64[us],Date and time of order approval,orders,Converted to datetime,Missing for some orders
+order_delivered_carrier_date,datetime64[us],Date and time the order was transferred to the carrier,orders,Converted to datetime,Missing for some orders
+order_delivered_customer_date,datetime64[us],Actual customer delivery timestamp,orders,Converted to datetime,Missing for orders without recorded delivery
+order_estimated_delivery_date,datetime64[us],Estimated customer delivery date,orders,Converted to datetime,Used to calculate delivery expectations
+customer_unique_id,str,Persistent customer identifier,customers,Joined using customer_id,May appear across multiple orders
+customer_zip_code_prefix,int64,Customer postal code prefix,customers,Joined using customer_id,Represents an approximate geographic area
+customer_city,string,Customer city,customers,Joined using customer_id,Categorical geographic information
+customer_state,string,Customer state,customers,Joined using customer_id,Categorical modeling feature
+geolocation_zip_code_prefix,float64,Postal code prefix from geolocation records,geolocation,Aggregated and joined by postal code prefix,Missing when no geographic match is available
+customer_lat,float64,Approximate customer latitude,geolocation,Aggregated by postal code prefix,Does not represent an exact customer address
+customer_lng,float64,Approximate customer longitude,geolocation,Aggregated by postal code prefix,Does not represent an exact customer address
+customer_geo_source_records,float64,Number of geographic records for the postal code,geolocation,Count of records by postal code prefix,Indicates the number of contributing records
+order_item_count,float64,Number of item records in an order,order_items,Count of item records by order_id,Missing when no item summary is available
+product_count,float64,Number of distinct products in an order,order_items,Count of distinct product IDs by order_id,Measures product variety
+seller_count,float64,Number of distinct sellers in an order,order_items,Count of distinct seller IDs by order_id,Measures order complexity
+category_count,float64,Number of distinct product categories,"order_items, products",Count of distinct translated English categories by order_id,Depends on available product category information
+seller_state_count,float64,Number of distinct seller states,"order_items, sellers",Count of distinct seller states by order_id,Measures geographic diversity of sellers
+item_price_total,float64,Total merchandise value of the order,order_items,Sum of item prices by order_id,Measured in Brazilian reais (BRL)
+freight_total,float64,Total freight cost of the order,order_items,Sum of freight values by order_id,Measured in Brazilian reais (BRL)
+product_weight_mean_g,float64,Average product weight within the order,"order_items, products",Mean product weight by order_id,Measured in grams; missing weights may occur
+payment_record_count,int64,Number of payment records for an order,order_payments,Count of payment records by order_id,An order may have multiple payment records
+payment_total,float64,Total recorded payment value,order_payments,Sum of payment values by order_id,Measured in Brazilian reais (BRL)
+payment_installments_max,int64,Maximum number of payment installments,order_payments,Maximum installment count by order_id,Represents the maximum rather than total installments
+payment_type_count,int64,Number of distinct payment methods,order_payments,Count of distinct payment types by order_id,An order may use multiple payment methods
+review_record_count,float64,Number of review records associated with an order,order_reviews,Count of review records by order_id,Excluded from modeling to avoid target leakage
+review_score_mean,float64,Average customer review score,order_reviews,Mean review score by order_id,Used to derive the target; excluded from predictors
+review_comment_present,float64,Indicator of customer review comment presence,order_reviews,Maximum of nonmissing comment indicators by order_id,Excluded from modeling to avoid target leakage
+purchase_month,int32,Calendar month of order purchase,orders,Extracted month from purchase timestamp,Values range from 1 to 12
+purchase_dayofweek,int32,Day of the week of order purchase,orders,Extracted weekday from purchase timestamp,0 represents Monday and 6 represents Sunday
+promised_delivery_days,int64,Expected delivery duration in days,orders,Estimated delivery date minus purchase timestamp; whole days via .dt.days,Represents expected delivery duration
+delivery_days,float64,Actual delivery duration in days,orders,Actual delivery timestamp minus purchase timestamp; whole days via .dt.days,Missing when delivery information is unavailable
+delivered_late,Int64,Indicator of late delivery,orders,Actual calendar date exceeds estimated calendar date,"1 = late, 0 = on time, missing if not observable"
+high_review_score,Int64,Indicator of high customer review score,order_reviews,Average review score is at least 4,Binary modeling target; missing if no review exists
