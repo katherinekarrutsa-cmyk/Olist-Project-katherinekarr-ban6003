@@ -1,0 +1,3 @@
+delivery_group,orders,mean_review_score,low_review_rate
+Late,1544,2.24,0.743
+On time or early,22506,4.303,0.17

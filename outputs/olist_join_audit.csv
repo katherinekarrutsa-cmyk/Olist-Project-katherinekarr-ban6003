@@ -1,0 +1,5 @@
+join,key,rows_before,rows_after,unmatched_left_rows,duplicate_order_ids
+customers and geography,customer_id,25000,25000,0,0
+items summary,order_id,25000,25000,209,0
+payments summary,order_id,25000,25000,0,0
+reviews summary,order_id,25000,25000,203,0
